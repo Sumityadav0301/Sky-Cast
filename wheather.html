@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyCast Weather</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:25px 15px;display:grid;place-items:center;background:linear-gradient(140deg,#091629,#173b60);color:white;font-family:Arial}
+.app{width:min(100%,700px)}
+header{display:flex;justify-content:space-between;align-items:center}
+h1 span{color:#68dce9}
+.search{display:flex;gap:8px;margin:20px 0}
+input{flex:1;min-width:0;padding:14px;background:#ffffff15;border:1px solid #ffffff25;border-radius:12px;color:white}
+button{border:0;border-radius:11px;background:#268fca;color:white;padding:12px 18px;font-weight:bold;cursor:pointer}
+.panel{padding:22px;background:#ffffff12;border:1px solid #ffffff20;border-radius:20px;backdrop-filter:blur(15px)}
+.main{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.city{font-size:23px;font-weight:bold}
+.desc{color:#b7cce3;margin-top:7px;text-transform:capitalize}
+.temp{font-size:65px;font-weight:bold}
+.icon{font-size:60px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.metric,.day{background:#ffffff10;border-radius:12px;padding:13px;text-align:center}
+.metric small,.day small{display:block;color:#b7cce3}
+.metric b{display:block;margin-top:8px;font-size:18px}
+.forecast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.day b{display:block;font-size:20px;margin:8px}
+#status{color:#b7cce3;font-size:12px;min-height:18px}
+@media(max-width:450px){.temp{font-size:48px}.panel{padding:14px}.forecast{gap:4px}.day{padding:10px 3px;font-size:11px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Sky<span>Cast</span> ☁</h1><small>LIVE WEATHER</small></header>
+<form class="search" id="form">
+<input id="city" placeholder="Enter city name" value="Lucknow" required>
+<button>Search</button>
+</form>
+<p id="status">Loading weather...</p>
+<section class="panel">
+<div class="main">
+<div>
+<div class="city" id="place">—</div>
+<div class="desc" id="desc">Weather information</div>
+<div class="temp" id="temp">--°</div>
+</div>
+<div class="icon" id="icon">🌤️</div>
+</div>
+<div class="metrics">
+<div class="metric"><small>Feels like</small><b id="feels">--°</b></div>
+<div class="metric"><small>Humidity</small><b id="humidity">--%</b></div>
+<div class="metric"><small>Wind speed</small><b id="wind">-- km/h</b></div>
+</div>
+<h3>5-day forecast</h3>
+<div class="forecast" id="forecast"></div>
+</section>
+<p style="font-size:11px;color:#9eb5d0;line-height:1.6">Powered by Open-Meteo. Internet connection required. Weather values are supplied by a third-party forecast service.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const weather={
+0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
+45:["Fog","🌫️"],48:["Fog","🌫️"],51:["Drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Heavy drizzle","🌧️"],
+61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
+71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],
+80:["Rain showers","🌧️"],81:["Rain showers","🌧️"],82:["Heavy showers","⛈️"],
+95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+};
+async function load(city){
+$("status").textContent="Searching for "+city+"...";
+try{
+let geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=en&format=json");
+if(!geo.ok)throw Error("Location service unavailable");
+let g=await geo.json();
+if(!g.results?.length)throw Error("City not found. Check the spelling.");
+let p=g.results[0];
+$("status").textContent="Loading current weather and forecast...";
+let url=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`;
+let res=await fetch(url);
+if(!res.ok)throw Error("Weather service unavailable");
+let d=await res.json(),c=d.current,w=weather[c.weather_code]||["Weather","🌡️"];
+$("place").textContent=[p.name,p.admin1,p.country].filter(Boolean).join(", ");
+$("desc").textContent=w[0];$("icon").textContent=w[1];
+$("temp").textContent=Math.round(c.temperature_2m)+"°";
+$("feels").textContent=Math.round(c.apparent_temperature)+"°";
+$("humidity").textContent=c.relative_humidity_2m+"%";
+$("wind").textContent=Math.round(c.wind_speed_10m)+" km/h";
+$("forecast").innerHTML="";
+d.daily.time.forEach((date,i)=>{
+let el=document.createElement("div");el.className="day";
+let label=i===0?"Today":new Date(date+"T12:00:00").toLocaleDateString("en",{weekday:"short"});
+let info=weather[d.daily.weather_code[i]]||["Weather","🌡️"];
+let a=document.createElement("small"),b=document.createElement("b"),x=document.createElement("div"),z=document.createElement("small");
+a.textContent=label;b.textContent=info[1];x.textContent=Math.round(d.daily.temperature_2m_max[i])+"°";z.textContent=Math.round(d.daily.temperature_2m_min[i])+"° low";
+el.append(a,b,x,z);el.title=info[0];$("forecast").append(el);
+});
+$("status").textContent="Weather updated · "+d.timezone;
+}catch(e){$("status").textContent=e.message}
+}
+$("form").onsubmit=e=>{e.preventDefault();if($("city").value.trim())load($("city").value.trim())};
+load("Lucknow");
+</script>
+</body>
+</html>
