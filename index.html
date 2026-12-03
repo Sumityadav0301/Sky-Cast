@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyCast | Live Weather</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">☁ SKYCAST</div>
+      <p>Your world, your weather.</p>
+    </header>
+
+    <section class="search-box">
+      <input
+        type="text"
+        id="cityInput"
+        placeholder="Search city name..."
+        autocomplete="off"
+      >
+      <button id="searchBtn">Search</button>
+    </section>
+
+    <p id="status" class="status" aria-live="polite">
+      Search a city to see its weather.
+    </p>
+
+    <section class="weather-card" id="weatherCard" hidden>
+      <div class="location">
+        <h2 id="cityName">City</h2>
+        <p id="countryName">Country</p>
+      </div>
+
+      <div class="main-weather">
+        <div class="weather-icon" id="weatherIcon">☀️</div>
+        <div>
+          <h1 id="temperature">--°C</h1>
+          <p id="condition">Weather condition</p>
+          <p id="feelsLike">Feels like --°C</p>
+        </div>
+      </div>
+
+      <div class="weather-details">
+        <div class="detail">
+          <span>💧</span>
+          <p>Humidity</p>
+          <h3 id="humidity">--%</h3>
+        </div>
+
+        <div class="detail">
+          <span>🌬️</span>
+          <p>Wind Speed</p>
+          <h3 id="wind">-- km/h</h3>
+        </div>
+
+        <div class="detail">
+          <span>🌡️</span>
+          <p>Wind Direction</p>
+          <h3 id="direction">--</h3>
+        </div>
+
+        <div class="detail">
+          <span>☁️</span>
+          <p>Cloud Cover</p>
+          <h3 id="cloud">--%</h3>
+        </div>
+      </div>
+
+      <p class="updated" id="updated"></p>
+    </section>
+
+    <footer>
+      <p>Powered by Open-Meteo Weather API</p>
+      <p>Made with HTML, CSS & JavaScript</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
